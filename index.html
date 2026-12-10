@@ -3,12 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Your Name</title>
-  <meta name="description" content="Personal website of Your Name.">
+  <title>Claudia Rodríguez</title>
+  <meta name="description" content="Claudia Rodríguez: B.Sc. in Astronomy, Data Science and Software Development.">
   <meta name="theme-color" content="#FCEBDF">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+
+  <!-- Lets the CSS know JavaScript is running, so content is never hidden without it -->
+  <script>document.documentElement.classList.add('js');</script>
 
   <link rel="stylesheet" href="stylesheet.css">
 </head>
@@ -17,116 +20,168 @@
   <div class="map" aria-hidden="true"></div>
 
   <main class="stage">
-    <h1 class="sr-only">Your Name</h1>
 
-    <div class="photo">
-      <!-- Replace with your photo: assets/photo.jpg -->
-      <img src="assets/myself.jpeg" alt="Portrait of Your Name" width="340" height="340"
-           onerror="this.remove()">
-    </div>
+    <!-- ===== Intro ===== -->
+    <header class="intro">
+      <div class="photo">
+        <!-- Your photo goes in assets/photo.jpg -->
+        <img src="assets/photo.jpg" alt="Portrait of Claudia Rodríguez" width="340" height="340"
+             onerror="this.remove()">
+      </div>
 
-    <nav aria-label="Main">
-      <svg viewBox="0 0 640 215" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <!-- Interchange station: black ring, white ring, split red/green centre -->
-          <g id="ix">
-            <circle r="14" fill="#17120F"/>
-            <circle r="9" fill="#fff"/>
-            <path class="c-red"   d="M-6 0A6 6 0 0 1 6 0Z"/>
-            <path class="c-green" d="M-6 0A6 6 0 0 0 6 0Z"/>
-          </g>
-        </defs>
+      <div class="intro-text">
+        <h1 class="row" style="--i:0">Claudia Rodríguez</h1>
+        <!-- Point this link wherever you like (university page, degree info...) -->
+        <p class="row" style="--i:1"><a href="#">B.Sc</a>. in Astronomy @ PUC</p>
+        <p class="row" style="--i:2">Data Science &amp; Software Development</p>
+      </div>
+    </header>
 
-        <!-- The line. pathLength="1" lets CSS animate it without measuring. -->
-        <path class="line" d="M20 150H620" pathLength="1"/>
-
-        <!-- Station 1: About -->
-        <a href="about.html" data-x="60">
-          <g transform="translate(60 150)">
-            <circle r="18" fill="transparent"/>
-            <g class="pop"><circle class="dot green grow" r="9"/></g>
-            <g class="float"><g transform="translate(-2 -24)">
-              <text class="label" transform="rotate(-35)">About</text>
-            </g></g>
-          </g>
-        </a>
-
-        <!-- Station 2: decorative -->
-        <g data-x="130" aria-hidden="true">
-          <g transform="translate(130 150)"><g class="pop"><circle class="dot red" r="9"/></g></g>
-        </g>
-
-        <!-- Station 3: Career -->
-        <a href="career.html" data-x="200">
-          <g transform="translate(200 150)">
-            <circle r="18" fill="transparent"/>
-            <g class="pop"><circle class="dot green grow" r="9"/></g>
-            <g class="float"><g transform="translate(-2 -24)">
-              <text class="label" transform="rotate(-35)">Career</text>
-            </g></g>
-          </g>
-        </a>
-
-        <!-- Station 4: decorative -->
-        <g data-x="270" aria-hidden="true">
-          <g transform="translate(270 150)"><g class="pop"><circle class="dot red" r="9"/></g></g>
-        </g>
-
-        <!-- Station 5: Contact (interchange, line 3) -->
-        <a href="contact.html" data-x="360">
-          <g transform="translate(360 150)">
-            <circle r="20" fill="transparent"/>
-            <g class="pop">
-              <use class="grow" href="#ix"/>
-              <g transform="translate(0 36)">
-                <circle class="badge l3" r="12"/><text class="num">3</text>
-              </g>
-            </g>
-            <g class="float"><g transform="translate(-2 -28)">
-              <text class="label" transform="rotate(-35)">Contact</text>
-            </g></g>
-          </g>
-        </a>
-
-        <!-- Station 6: decorative interchange, line 5 -->
-        <g data-x="450" aria-hidden="true">
-          <g transform="translate(450 150)">
-            <g class="pop">
-              <use href="#ix"/>
-              <g transform="translate(0 36)">
-                <circle class="badge l5" r="12"/><text class="num">5</text>
-              </g>
-            </g>
-          </g>
-        </g>
-
-        <!-- Station 7: decorative interchange, line 1 -->
-        <g data-x="540" aria-hidden="true">
-          <g transform="translate(540 150)">
-            <g class="pop">
-              <use href="#ix"/>
-              <g transform="translate(0 36)">
-                <circle class="badge l1" r="12"/><text class="num">1</text>
-              </g>
-            </g>
-          </g>
-        </g>
-      </svg>
+    <!-- ===== Metro line navigation =====
+         Each link's href must match a section id below.
+         --i is the station's position along the line. If you add or remove
+         stations, update --last (stations - 1) and --n (stations) in the CSS. -->
+    <nav aria-label="Sections">
+      <ul>
+        <li style="--i:0">
+          <a href="#about" aria-current="location">
+            <span class="label">About</span>
+            <span class="stop"><span class="station"></span></span>
+          </a>
+        </li>
+        <li style="--i:1">
+          <a href="#skills">
+            <span class="label">Skills</span>
+            <span class="stop"><span class="station"></span></span>
+          </a>
+        </li>
+        <li style="--i:2">
+          <a href="#resume">
+            <span class="label">Resume</span>
+            <span class="stop"><span class="station"></span></span>
+          </a>
+        </li>
+        <li style="--i:3">
+          <a href="#contact">
+            <span class="label">Contact</span>
+            <span class="stop"><span class="station"></span></span>
+          </a>
+        </li>
+      </ul>
     </nav>
+
+    <!-- ===== Content: one section per station =====
+         Write your content inside each <section>. The first child after the
+         heading floats up first, then the next, and so on. -->
+    <div class="panel" tabindex="0" aria-label="Page content">
+
+      <section id="about" aria-labelledby="about-title">
+        <h2 id="about-title">About</h2>
+        <p>Replace this with a few sentences about you: what you study, what you build, and what you are looking for.</p>
+        <p>A second paragraph works well for interests outside of work, or for the story of how you got here.</p>
+      </section>
+
+      <section id="skills" aria-labelledby="skills-title">
+        <h2 id="skills-title">Skills</h2>
+        <h3>Languages</h3>
+        <ul class="chips">
+          <li>Language one</li>
+          <li>Language two</li>
+          <li>Language three</li>
+        </ul>
+        <h3>Tools &amp; libraries</h3>
+        <ul class="chips">
+          <li>Tool one</li>
+          <li>Tool two</li>
+          <li>Tool three</li>
+          <li>Tool four</li>
+        </ul>
+      </section>
+
+      <section id="resume" aria-labelledby="resume-title">
+        <h2 id="resume-title">Resume</h2>
+        <article class="entry">
+          <h3>Degree or role</h3>
+          <p class="meta">Institution or company · 20XX – 20XX</p>
+          <p>One or two lines about what you did or learned.</p>
+        </article>
+        <article class="entry">
+          <h3>Degree or role</h3>
+          <p class="meta">Institution or company · 20XX – 20XX</p>
+          <p>One or two lines about what you did or learned.</p>
+        </article>
+        <!-- Put your PDF at assets/resume.pdf -->
+        <p><a class="button" href="assets/resume.pdf" download>Download PDF</a></p>
+      </section>
+
+      <section id="contact" aria-labelledby="contact-title">
+        <h2 id="contact-title">Contact</h2>
+        <p>Say where people can reach you and what you would like to hear about.</p>
+        <ul class="links">
+          <li><a href="mailto:you@example.com">you@example.com</a></li>
+          <li><a href="https://github.com/your-username">GitHub</a></li>
+          <li><a href="https://www.linkedin.com/in/your-username">LinkedIn</a></li>
+        </ul>
+      </section>
+
+    </div>
   </main>
 
   <script>
-    // Time each station to appear just as the line reaches it.
-    // Line draw: starts at 0.9s, lasts 2.4s (keep in sync with the CSS above).
     (function () {
-      var line = document.querySelector('.line');
-      if (!line || !line.getBBox) return;
-      var box = line.getBBox();
-      var start = 0.9, duration = 2.4;
-      document.querySelectorAll('[data-x]').forEach(function (el) {
-        var t = (parseFloat(el.dataset.x) - box.x) / box.width;
-        el.style.setProperty('--d', (start + t * duration).toFixed(2) + 's');
+      var panel = document.querySelector('.panel');
+      var links = Array.prototype.slice.call(document.querySelectorAll('nav a[href^="#"]'));
+      var sections = links.map(function (a) { return document.querySelector(a.hash); });
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      // Wait for the load animation before revealing the first section
+      var startDelay = reduce.matches ? 0 : 1300;
+      var lockUntil = performance.now() + startDelay;
+      var touched = false;
+
+      // Highlight a station and reveal its section
+      function setActive(id) {
+        links.forEach(function (a, i) {
+          var on = sections[i].id === id;
+          if (on) { a.setAttribute('aria-current', 'location'); }
+          else { a.removeAttribute('aria-current'); }
+          sections[i].classList.toggle('is-active', on);
+        });
+      }
+
+      function goTo(section, smooth) {
+        panel.scrollTo({
+          top: section.offsetTop,
+          behavior: smooth && !reduce.matches ? 'smooth' : 'auto'
+        });
+      }
+
+      // Clicking a station scrolls the panel to its section
+      links.forEach(function (a, i) {
+        a.addEventListener('click', function (e) {
+          e.preventDefault();
+          touched = true;
+          lockUntil = performance.now() + 900;   // ignore scroll-spy while scrolling
+          setActive(sections[i].id);
+          goTo(sections[i], true);
+          history.replaceState(null, '', a.hash);
+        });
       });
+
+      // Scrolling the panel updates the active station
+      var observer = new IntersectionObserver(function (entries) {
+        if (performance.now() < lockUntil) return;
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) { touched = true; setActive(entry.target.id); }
+        });
+      }, { root: panel, rootMargin: '-45% 0px -45% 0px' });
+      sections.forEach(function (s) { observer.observe(s); });
+
+      // Initial state (honours a #hash in the address, e.g. index.html#resume)
+      var initial = sections[0];
+      var fromHash = links.findIndex(function (a) { return a.hash === location.hash; });
+      if (fromHash > -1) { initial = sections[fromHash]; goTo(initial, false); }
+      setTimeout(function () { if (!touched) setActive(initial.id); }, startDelay);
     })();
   </script>
 </body>

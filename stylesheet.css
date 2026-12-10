@@ -1,26 +1,39 @@
 :root {
   /* Palette, taken from the draft */
-  --paper: #FCEBDF;   /* map background */
-  --ink:   #2B1D18;   /* labels */
-  --line:  #F59A1F;   /* metro line */
-  --green: #1E9E5A;
-  --red:   #E0312B;
-  --l1: #D62B25;
-  --l3: #6A4636;
-  --l5: #17874A;
+  --paper: #FCEBDF;      /* map background */
+  --ink: #3A302B;        /* text */
+  --rule: #6B625D;       /* divider under the intro */
+  --track: #4A4440;      /* metro line and station outlines */
+  --stop-fill: #FFF3E6;  /* empty station */
+  --stop-hover: #D8EBC9;
+  --green: #6AAB4B;      /* current section's station */
+  --link: #066B7A;
+  --panel-bg: rgba(255, 243, 230, .88);
 
   /* Put your exported map image here (WebP recommended). If the file is
      missing, the CSS pattern below shows instead. */
   --map-image: url("assets/map.webp");
+
+  /* Timing of the metro line animation */
+  --nav-start: 1.3s;
+  --nav-dur: 1.5s;
 }
 
 * { box-sizing: border-box; }
 
-html, body { height: 100%; margin: 0; }
+/* Everything is sized in em, so the whole layout scales with this one value */
+html {
+  font-size: clamp(15px, .9vw + 9px, 20px);
+}
+
+html, body { margin: 0; }
 
 body {
+  min-height: 100vh;
   background: var(--paper);
   color: var(--ink);
+  font-family: "Courier Prime", "Courier New", Courier, monospace;
+  line-height: 1.55;
   overflow-x: hidden;
 }
 
@@ -39,85 +52,304 @@ body {
   background-position: center;
 }
 
-/* ---------- Layout ---------- */
+/* ---------- Layout ----------
+   Row 1: intro (spans both columns)
+   Row 2: metro line (left) + scrolling content panel (right)      */
 .stage {
-  min-height: 100svh;
+  height: 100vh;
+  height: 100svh;
+  min-height: 30em;
+  padding: clamp(1.25rem, 5vw, 3.5rem) clamp(1.25rem, 6vw, 4rem);
   display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 0;
-  padding: 1.5rem 1rem;
+  grid-template-columns: auto minmax(0, 38em);
+  grid-template-rows: auto minmax(0, 1fr);
+  column-gap: 2.2em;
+  row-gap: 1.4em;
+  justify-content: start;
+  align-items: start;
 }
 
-.sr-only {
-  position: absolute;
-  width: 1px; height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+/* ---------- Intro: photo + text + divider ---------- */
+.intro {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: stretch;
+  gap: 1.7em;
+  width: 100%;
 }
 
 .photo {
-  width: clamp(120px, 24vmin, 170px);
-  aspect-ratio: 1;
+  flex: none;
+  width: 6em;
+  height: 6em;
   border-radius: 50%;
   overflow: hidden;
   background: #F2CDB8;
-  box-shadow: 0 0 0 4px rgba(255, 255, 255, .55);
-  position: relative;
-  z-index: 1;
+  box-shadow: 0 0 0 .2em rgba(255, 255, 255, .55);
 }
 .photo img {
-  width: 100%; height: 100%;
-  object-fit: cover;
   display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-nav { width: min(94vw, 680px); margin-top: -4px; }
-nav svg { width: 100%; height: auto; display: block; overflow: visible; }
-
-/* ---------- Metro line ---------- */
-.line {
-  fill: none;
-  stroke: var(--line);
-  stroke-width: 10;
+.intro-text {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
 }
 
-.dot { stroke: var(--paper); stroke-width: 3; }
-.dot.green { fill: var(--green); }
-.dot.red   { fill: var(--red); }
+.intro-text h1,
+.intro-text p {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: .02em;
+}
 
-.c-red   { fill: var(--red); }
-.c-green { fill: var(--green); }
+a { color: var(--link); }
 
-.badge.l1 { fill: var(--l1); }
-.badge.l3 { fill: var(--l3); }
-.badge.l5 { fill: var(--l5); }
-.num {
-  fill: #fff;
-  font: 700 15px "Courier Prime", "Courier New", monospace;
-  text-anchor: middle;
-  dominant-baseline: central;
+/* The thin divider sits at the bottom edge of the photo */
+.intro-text::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--rule);
+  transform-origin: left;
+}
+
+/* ---------- Metro line navigation ---------- */
+nav {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+nav ul {
+  --step: 3.6em;       /* distance between stations */
+  --label-w: 6.4em;    /* width of the label column */
+  --dot: 1.4em;        /* station diameter */
+  --n: 4;              /* number of stations */
+  --last: 3;           /* number of stations minus one */
+
+  position: relative;
+  margin: 0;
+  padding: 0 0 0 .6em;
+  list-style: none;
+}
+
+/* The line itself: runs from the first station to the last */
+nav ul::before {
+  content: "";
+  position: absolute;
+  left: calc(.6em + var(--label-w) + var(--dot) / 2 - 1px);
+  top: calc(var(--step) / 2);
+  bottom: calc(var(--step) / 2);
+  width: 2px;
+  background: var(--track);
+  transform-origin: top;
+}
+
+nav li {
+  height: var(--step);
+  /* The moment the line reaches this station */
+  --d: calc(var(--nav-start) + var(--nav-dur) * var(--i) / var(--last));
+}
+
+nav a {
+  display: grid;
+  grid-template-columns: var(--label-w) var(--dot);
+  align-items: center;
+  width: max-content;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
 }
 
 .label {
-  fill: var(--ink);
-  font: 700 28px "Courier Prime", "Courier New", monospace;
-  paint-order: stroke;
-  stroke: var(--paper);
-  stroke-width: 6px;
-  stroke-linejoin: round;
+  font-weight: 700;
+  letter-spacing: .02em;
 }
 
-/* ---------- Hover and focus (answers the visitor's action) ---------- */
-a { cursor: pointer; }
-a:focus-visible { outline: 3px solid var(--ink); outline-offset: 6px; }
+.stop {
+  position: relative;   /* keeps the station above the line */
+  z-index: 1;
+  display: grid;
+  place-items: center;
+}
 
-.pop, .grow, .pop * { transform-box: fill-box; transform-origin: center; }
-.grow { transition: transform .2s cubic-bezier(.3, 1.6, .5, 1); }
-a:hover .grow, a:focus-visible .grow { transform: scale(1.3); }
-a .label { transition: fill .2s; }
-a:hover .label, a:focus-visible .label { fill: var(--l3); text-decoration: underline; text-underline-offset: 4px; }
+.station {
+  width: var(--dot);
+  height: var(--dot);
+  border: 2px solid var(--track);
+  border-radius: 50%;
+  background: var(--stop-fill);
+  transition: transform .2s cubic-bezier(.3, 1.6, .5, 1), background-color .2s;
+}
+
+/* The section currently in view */
+nav a[aria-current] .station { background: var(--green); }
+
+/* Hover and keyboard focus */
+nav a:hover .station,
+nav a:focus-visible .station {
+  transform: scale(1.25);
+}
+nav a:not([aria-current]):hover .station,
+nav a:not([aria-current]):focus-visible .station {
+  background: var(--stop-hover);
+}
+nav a:hover .label,
+nav a:focus-visible .label {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+a:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+  border-radius: .3em;
+}
+
+/* ---------- Content panel (scrolls between sections) ---------- */
+.panel {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: stretch;
+  position: relative;          /* sections measure their offset from here */
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y proximity;
+  scrollbar-width: thin;
+  scrollbar-color: var(--track) transparent;
+  background: var(--panel-bg);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(107, 98, 93, .25);
+  border-radius: 1em;
+  box-shadow: 0 .5em 1.5em rgba(74, 68, 64, .12);
+}
+
+.panel section {
+  min-height: 100%;
+  padding: 1.6em 1.9em;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  scroll-snap-align: start;
+}
+
+.panel h2 {
+  margin: 0 0 .7em;
+  font-size: 1.35em;
+  line-height: 1.2;
+}
+
+.panel h3 {
+  margin: 1.1em 0 .4em;
+  font-size: 1em;
+}
+
+.panel p {
+  margin: 0 0 1em;
+  max-width: 34em;
+}
+
+.panel a { text-underline-offset: .2em; }
+
+/* Skills */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5em;
+  margin: 0 0 .4em;
+  padding: 0;
+  list-style: none;
+}
+.chips li {
+  padding: .15em .8em;
+  border: 2px solid var(--track);
+  border-radius: 999px;
+  background: var(--stop-fill);
+  font-size: .9em;
+}
+
+/* Resume */
+.entry { margin-bottom: 1.1em; }
+.entry h3 { margin: 0; }
+.entry p { margin: .1em 0 0; }
+.entry .meta { opacity: .75; font-size: .9em; }
+
+.button {
+  display: inline-block;
+  padding: .35em 1.1em;
+  border: 2px solid var(--track);
+  border-radius: 999px;
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 700;
+  transition: background-color .2s;
+}
+.button:hover { background: var(--stop-hover); }
+
+/* Contact */
+.links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.links li { margin-bottom: .4em; }
+
+/* ---------- Phones: metro line runs across the top, content below ---------- */
+@media (max-width: 40em) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    row-gap: 1em;
+  }
+
+  .photo { width: 4.8em; height: 4.8em; }
+  .intro { gap: 1.2em; }
+
+  nav, .panel { grid-column: 1; grid-row: auto; }
+
+  nav ul {
+    display: flex;
+    padding: 0;
+  }
+
+  /* Line now runs horizontally, from the first station to the last */
+  nav ul::before {
+    left: calc(100% / (2 * var(--n)));
+    right: calc(100% / (2 * var(--n)));
+    top: calc(var(--dot) / 2 - 1px);
+    bottom: auto;
+    width: auto;
+    height: 2px;
+    transform-origin: left;
+  }
+
+  nav li { flex: 1; height: auto; }
+
+  nav a {
+    display: flex;
+    flex-direction: column-reverse;   /* station on top, label below */
+    align-items: center;
+    gap: .4em;
+    width: 100%;
+    height: auto;
+    padding: .2em 0;
+  }
+
+  .label { font-size: .85em; }
+  .panel section { padding: 1.2em 1.2em; }
+}
 
 /* ---------- Page-load sequence ----------
    Only runs if the visitor hasn't asked for reduced motion.
@@ -126,20 +358,48 @@ a:hover .label, a:focus-visible .label { fill: var(--l3); text-decoration: under
   .map   { animation: fade 1.2s ease-out both; }
   .photo { animation: rise .8s cubic-bezier(.2, .8, .2, 1) .1s both; }
 
-  .line {
-    stroke-dasharray: 1;           /* path uses pathLength="1" */
-    stroke-dashoffset: 1;
-    animation: draw 2.4s linear .9s forwards;
+  /* Intro lines float up one after another, then the divider draws */
+  .row {
+    animation: float .7s cubic-bezier(.2, .8, .2, 1) calc(.45s + var(--i) * .12s) both;
   }
+  .intro-text::after { animation: grow-x .8s ease-out .8s both; }
 
-  /* --d is set per station by the script below, so each one
-     appears when the line reaches it. */
-  .pop   { animation: pop 0.45s cubic-bezier(.3, 1.6, .5, 1) var(--d, 1s) both; }
-  .float { animation: float .7s cubic-bezier(.2, .8, .2, 1) calc(var(--d, 1s) + .15s) both; }
+  /* Metro line draws downward; each station pops as the line reaches it,
+     then its label floats up. */
+  nav ul::before { animation: grow-y var(--nav-dur) linear var(--nav-start) both; }
+  .stop  { animation: pop .45s cubic-bezier(.3, 1.6, .5, 1) var(--d) both; }
+  .label { animation: float .7s cubic-bezier(.2, .8, .2, 1) calc(var(--d) + .15s) both; }
+
+  /* The content panel fades in as the line starts to draw */
+  .panel { animation: fade .8s ease-out var(--nav-start) both; }
+
+  /* Each section's content floats up when its station becomes active.
+     Only applied when JavaScript is running, so nothing is ever hidden without it. */
+  .js .panel section > * {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity .6s ease, transform .6s cubic-bezier(.2, .8, .2, 1);
+    transition-delay: calc(.05s + var(--k, 0) * .08s);
+  }
+  .js .panel section.is-active > * {
+    opacity: 1;
+    transform: none;
+  }
+  .panel section > :nth-child(2) { --k: 1; }
+  .panel section > :nth-child(3) { --k: 2; }
+  .panel section > :nth-child(4) { --k: 3; }
+  .panel section > :nth-child(5) { --k: 4; }
+  .panel section > :nth-child(n+6) { --k: 5; }
 }
 
-@keyframes fade  { from { opacity: 0; } }
-@keyframes rise  { from { opacity: 0; transform: scale(.9); } }
-@keyframes draw  { to   { stroke-dashoffset: 0; } }
-@keyframes pop   { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
-@keyframes float { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+/* On phones the line draws sideways instead of downward */
+@media (prefers-reduced-motion: no-preference) and (max-width: 40em) {
+  nav ul::before { animation-name: grow-x; }
+}
+
+@keyframes fade   { from { opacity: 0; } }
+@keyframes rise   { from { opacity: 0; transform: scale(.9); } }
+@keyframes float  { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes grow-x { from { transform: scaleX(0); } }
+@keyframes grow-y { from { transform: scaleY(0); } }
+@keyframes pop    { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
