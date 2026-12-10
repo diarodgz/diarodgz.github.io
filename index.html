@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your Name</title>
+  <meta name="description" content="Personal website of Your Name.">
+  <meta name="theme-color" content="#FCEBDF">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="stylesheet.css">
+</head>
+
+<body>
+  <div class="map" aria-hidden="true"></div>
+
+  <main class="stage">
+    <h1 class="sr-only">Your Name</h1>
+
+    <div class="photo">
+      <!-- Replace with your photo: assets/photo.jpg -->
+      <img src="assets/myself.jpeg" alt="Portrait of Your Name" width="340" height="340"
+           onerror="this.remove()">
+    </div>
+
+    <nav aria-label="Main">
+      <svg viewBox="0 0 640 215" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <!-- Interchange station: black ring, white ring, split red/green centre -->
+          <g id="ix">
+            <circle r="14" fill="#17120F"/>
+            <circle r="9" fill="#fff"/>
+            <path class="c-red"   d="M-6 0A6 6 0 0 1 6 0Z"/>
+            <path class="c-green" d="M-6 0A6 6 0 0 0 6 0Z"/>
+          </g>
+        </defs>
+
+        <!-- The line. pathLength="1" lets CSS animate it without measuring. -->
+        <path class="line" d="M20 150H620" pathLength="1"/>
+
+        <!-- Station 1: About -->
+        <a href="about.html" data-x="60">
+          <g transform="translate(60 150)">
+            <circle r="18" fill="transparent"/>
+            <g class="pop"><circle class="dot green grow" r="9"/></g>
+            <g class="float"><g transform="translate(-2 -24)">
+              <text class="label" transform="rotate(-35)">About</text>
+            </g></g>
+          </g>
+        </a>
+
+        <!-- Station 2: decorative -->
+        <g data-x="130" aria-hidden="true">
+          <g transform="translate(130 150)"><g class="pop"><circle class="dot red" r="9"/></g></g>
+        </g>
+
+        <!-- Station 3: Career -->
+        <a href="career.html" data-x="200">
+          <g transform="translate(200 150)">
+            <circle r="18" fill="transparent"/>
+            <g class="pop"><circle class="dot green grow" r="9"/></g>
+            <g class="float"><g transform="translate(-2 -24)">
+              <text class="label" transform="rotate(-35)">Career</text>
+            </g></g>
+          </g>
+        </a>
+
+        <!-- Station 4: decorative -->
+        <g data-x="270" aria-hidden="true">
+          <g transform="translate(270 150)"><g class="pop"><circle class="dot red" r="9"/></g></g>
+        </g>
+
+        <!-- Station 5: Contact (interchange, line 3) -->
+        <a href="contact.html" data-x="360">
+          <g transform="translate(360 150)">
+            <circle r="20" fill="transparent"/>
+            <g class="pop">
+              <use class="grow" href="#ix"/>
+              <g transform="translate(0 36)">
+                <circle class="badge l3" r="12"/><text class="num">3</text>
+              </g>
+            </g>
+            <g class="float"><g transform="translate(-2 -28)">
+              <text class="label" transform="rotate(-35)">Contact</text>
+            </g></g>
+          </g>
+        </a>
+
+        <!-- Station 6: decorative interchange, line 5 -->
+        <g data-x="450" aria-hidden="true">
+          <g transform="translate(450 150)">
+            <g class="pop">
+              <use href="#ix"/>
+              <g transform="translate(0 36)">
+                <circle class="badge l5" r="12"/><text class="num">5</text>
+              </g>
+            </g>
+          </g>
+        </g>
+
+        <!-- Station 7: decorative interchange, line 1 -->
+        <g data-x="540" aria-hidden="true">
+          <g transform="translate(540 150)">
+            <g class="pop">
+              <use href="#ix"/>
+              <g transform="translate(0 36)">
+                <circle class="badge l1" r="12"/><text class="num">1</text>
+              </g>
+            </g>
+          </g>
+        </g>
+      </svg>
+    </nav>
+  </main>
+
+  <script>
+    // Time each station to appear just as the line reaches it.
+    // Line draw: starts at 0.9s, lasts 2.4s (keep in sync with the CSS above).
+    (function () {
+      var line = document.querySelector('.line');
+      if (!line || !line.getBBox) return;
+      var box = line.getBBox();
+      var start = 0.9, duration = 2.4;
+      document.querySelectorAll('[data-x]').forEach(function (el) {
+        var t = (parseFloat(el.dataset.x) - box.x) / box.width;
+        el.style.setProperty('--d', (start + t * duration).toFixed(2) + 's');
+      });
+    })();
+  </script>
+</body>
+</html>

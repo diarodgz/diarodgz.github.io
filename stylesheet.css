@@ -1,0 +1,145 @@
+:root {
+  /* Palette, taken from the draft */
+  --paper: #FCEBDF;   /* map background */
+  --ink:   #2B1D18;   /* labels */
+  --line:  #F59A1F;   /* metro line */
+  --green: #1E9E5A;
+  --red:   #E0312B;
+  --l1: #D62B25;
+  --l3: #6A4636;
+  --l5: #17874A;
+
+  /* Put your exported map image here (WebP recommended). If the file is
+     missing, the CSS pattern below shows instead. */
+  --map-image: url("assets/map.webp");
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; margin: 0; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  overflow-x: hidden;
+}
+
+/* ---------- Map background ---------- */
+.map {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--paper);
+  background-image:
+    var(--map-image),
+    radial-gradient(45% 35% at 28% 18%, #E9E4BF 0 70%, transparent 71%),
+    repeating-linear-gradient(28deg,  transparent 0 46px, #F2CDD0 46px 50px),
+    repeating-linear-gradient(-62deg, transparent 0 78px, #F2CDD0 78px 81px);
+  background-size: cover, auto, auto, auto;
+  background-position: center;
+}
+
+/* ---------- Layout ---------- */
+.stage {
+  min-height: 100svh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0;
+  padding: 1.5rem 1rem;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.photo {
+  width: clamp(120px, 24vmin, 170px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #F2CDB8;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, .55);
+  position: relative;
+  z-index: 1;
+}
+.photo img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+nav { width: min(94vw, 680px); margin-top: -4px; }
+nav svg { width: 100%; height: auto; display: block; overflow: visible; }
+
+/* ---------- Metro line ---------- */
+.line {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 10;
+}
+
+.dot { stroke: var(--paper); stroke-width: 3; }
+.dot.green { fill: var(--green); }
+.dot.red   { fill: var(--red); }
+
+.c-red   { fill: var(--red); }
+.c-green { fill: var(--green); }
+
+.badge.l1 { fill: var(--l1); }
+.badge.l3 { fill: var(--l3); }
+.badge.l5 { fill: var(--l5); }
+.num {
+  fill: #fff;
+  font: 700 15px "Courier Prime", "Courier New", monospace;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.label {
+  fill: var(--ink);
+  font: 700 28px "Courier Prime", "Courier New", monospace;
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 6px;
+  stroke-linejoin: round;
+}
+
+/* ---------- Hover and focus (answers the visitor's action) ---------- */
+a { cursor: pointer; }
+a:focus-visible { outline: 3px solid var(--ink); outline-offset: 6px; }
+
+.pop, .grow, .pop * { transform-box: fill-box; transform-origin: center; }
+.grow { transition: transform .2s cubic-bezier(.3, 1.6, .5, 1); }
+a:hover .grow, a:focus-visible .grow { transform: scale(1.3); }
+a .label { transition: fill .2s; }
+a:hover .label, a:focus-visible .label { fill: var(--l3); text-decoration: underline; text-underline-offset: 4px; }
+
+/* ---------- Page-load sequence ----------
+   Only runs if the visitor hasn't asked for reduced motion.
+   Without it, everything simply appears in its final state. */
+@media (prefers-reduced-motion: no-preference) {
+  .map   { animation: fade 1.2s ease-out both; }
+  .photo { animation: rise .8s cubic-bezier(.2, .8, .2, 1) .1s both; }
+
+  .line {
+    stroke-dasharray: 1;           /* path uses pathLength="1" */
+    stroke-dashoffset: 1;
+    animation: draw 2.4s linear .9s forwards;
+  }
+
+  /* --d is set per station by the script below, so each one
+     appears when the line reaches it. */
+  .pop   { animation: pop 0.45s cubic-bezier(.3, 1.6, .5, 1) var(--d, 1s) both; }
+  .float { animation: float .7s cubic-bezier(.2, .8, .2, 1) calc(var(--d, 1s) + .15s) both; }
+}
+
+@keyframes fade  { from { opacity: 0; } }
+@keyframes rise  { from { opacity: 0; transform: scale(.9); } }
+@keyframes draw  { to   { stroke-dashoffset: 0; } }
+@keyframes pop   { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
+@keyframes float { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
