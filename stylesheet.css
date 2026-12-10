@@ -151,7 +151,7 @@ nav ul::before {
   left: calc(.6em + var(--label-w) + var(--dot) / 2 - 1px);
   top: calc(var(--step) / 2);
   bottom: calc(var(--step) / 2);
-  width: 2px;
+  width: 1px;
   background: var(--track);
   transform-origin: top;
 }
@@ -194,7 +194,7 @@ nav a {
 }
 
 /* The section currently in view */
-nav a[aria-current] .station { background: var(--green); }
+nav a[aria-current] .station { background: var(--green); width: var(4px)}
 
 /* Hover and keyboard focus */
 nav a:hover .station,
