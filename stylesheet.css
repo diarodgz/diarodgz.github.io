@@ -1,9 +1,9 @@
 :root {
   /* Palette, taken from the draft */
   --paper: #FCEBDF;      /* map background */
-  --ink: #3A302B;        /* text */
+  --ink: #422328;        /* text */
   --rule: #6B625D;       /* divider under the intro */
-  --track: #4A4440;      /* metro line and station outlines */
+  --track: #3b1922;      /* metro line and station outlines */
   --stop-fill: #FFF3E6;  /* empty station */
   --stop-hover: #D8EBC9;
   --green: #6AAB4B;      /* current section's station */
@@ -12,7 +12,8 @@
 
   /* Put your exported map image here (WebP recommended). If the file is
      missing, the CSS pattern below shows instead. */
-  --map-image: url("assets/map.webp");
+  --map-image: url("assets/map.png");
+  --map-opacity: .3;
 
   /* Timing of the metro line animation */
   --nav-start: 1.3s;
@@ -43,11 +44,9 @@ body {
   inset: 0;
   z-index: -1;
   background-color: var(--paper);
+  opacity: var(--map-opacity);
   background-image:
-    var(--map-image),
-    radial-gradient(45% 35% at 28% 18%, #E9E4BF 0 70%, transparent 71%),
-    repeating-linear-gradient(28deg,  transparent 0 46px, #F2CDD0 46px 50px),
-    repeating-linear-gradient(-62deg, transparent 0 78px, #F2CDD0 78px 81px);
+    var(--map-image);
   background-size: cover, auto, auto, auto;
   background-position: center;
 }
