@@ -187,14 +187,14 @@ nav a {
 .station {
   width: var(--dot);
   height: var(--dot);
-  border: 2px solid var(--track);
+  border: 4px solid var(--track);
   border-radius: 50%;
   background: var(--stop-fill);
   transition: transform .2s cubic-bezier(.3, 1.6, .5, 1), background-color .2s;
 }
 
 /* The section currently in view */
-nav a[aria-current] .station { background: var(--green); width: var(4px)}
+nav a[aria-current] .station { background: var(--green); }
 
 /* Hover and keyboard focus */
 nav a:hover .station,
@@ -297,6 +297,12 @@ a:focus-visible {
   transition: background-color .2s;
 }
 .button:hover { background: var(--stop-hover); }
+
+.button-container {
+  display: flex;
+  gap: 10px; /* Adds clean spacing between the buttons */
+}
+
 
 /* Contact */
 .links {
